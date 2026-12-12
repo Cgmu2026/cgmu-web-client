@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CGMU Season 6 — Play in Browser</title>
+  <link rel="icon" type="image/png" href="./assets/cgmu-logo.png" />
+  <link rel="stylesheet" href="./css/cgmu-web.css" />
+</head>
+<body>
+  <!-- Backdrop Layers -->
+  <div class="banner-bg" id="banner-bg" aria-hidden="true"></div>
+  <canvas id="cgmu-canvas"></canvas>
+  <canvas id="cgmu-world-canvas" class="hidden"></canvas>
+  <div class="vignette" id="vignette" aria-hidden="true"></div>
+
+  <!-- Minimal Floating Top Navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo-sm" src="./assets/cgmu-logo.png" alt="CGMU" />
+      <div class="brand-text">
+        <span class="title">CGMU</span>
+        <span class="sub">SEASON 6 • WEB EDITION</span>
+      </div>
+    </div>
+
+    <nav class="nav-actions">
+      <div class="status-chip" id="status-chip" title="Server & Patch Status">
+        <span class="dot" id="status-dot"></span>
+        <span id="status-text">Checking Patch...</span>
+      </div>
+      <button class="nav-btn" id="btn-notes" type="button">Patch Notes</button>
+      <a class="nav-btn" id="link-website" href="https://www.cg-mu.com/" target="_blank" rel="noopener">Website</a>
+      <a class="nav-btn" id="link-discord" href="https://discord.gg/PJNMhfCqq5" target="_blank" rel="noopener">Discord</a>
+      <button class="icon-btn" id="btn-fullscreen" type="button" title="Toggle Fullscreen" aria-label="Fullscreen">&#x26F6;</button>
+      <button class="icon-btn" id="btn-settings" type="button" title="Settings &amp; Cache" aria-label="Settings">&#x2699;</button>
+    </nav>
+  </header>
+
+  <!-- STAGE 1: Clean Web Launcher Screen -->
+  <main class="hero-wrap" id="hero-wrap">
+    <div class="hero-stack">
+      <img class="hero-logo" src="./assets/cgmu-logo.png" alt="CGMU Season 6 Official Logo" />
+
+      <section class="launch-card">
+        <div class="badge-row">
+          <span class="ver-badge" id="ver-badge">v2.0.10</span>
+          <span class="sig-badge" id="sig-badge">Verifying GitHub...</span>
+        </div>
+
+        <h1 class="launch-title">CLASSIC GLOBAL MU</h1>
+        <p class="launch-sub">Season 6 Episode 3 • Official GitHub Auto-Patch</p>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="progress-label">Connecting to GitHub Auto-Patch...</span>
+            <span id="progress-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <button id="btn-play" class="btn-play" type="button">PLAY NOW</button>
+
+        <div class="sub-actions">
+          <button id="btn-sync-full" class="link-btn" type="button">Full Client Cache (13 Packs)</button>
+          <span class="sep">•</span>
+          <a class="link-btn" href="https://github.com/Cgmu2026/Cgmu-Auto-Patch/releases/download/pc-v2/CGMU-PC-Installer.exe" target="_blank" rel="noopener">Download PC Installer</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- STAGE 2: Inside Client — Live In-Game Server Select & Account Login -->
+  <section class="ingame-overlay hidden" id="ingame-login-screen" aria-label="In-Game Login Screen">
+    <div class="ingame-stack">
+      <img class="ingame-logo" src="./assets/cgmu-logo.png" alt="CGMU" />
+
+      <!-- Live ConnectServer Channel Picker (populated from 44405!) -->
+      <div class="mu-login-frame" id="panel-server-select">
+        <div class="mu-frame-header">
+          <span class="mu-frame-title">SELECT SERVER</span>
+          <span class="mu-frame-ver" id="ingame-ver">Ver 1.04.10</span>
+        </div>
+        <div id="live-server-list" class="live-server-list">
+          <div class="server-loading">Connecting to ConnectServer (44405)...</div>
+        </div>
+        <div class="mu-frame-footer">
+          <button id="btn-refresh-servers" class="sec-btn" type="button">Refresh</button>
+          <button id="btn-exit-cs" class="btn-secondary" type="button">EXIT</button>
+        </div>
+      </div>
+
+      <!-- Authentic In-Game Account Login Box (after selecting live server) -->
+      <div class="mu-login-frame hidden" id="panel-account-login">
+        <div class="mu-frame-header">
+          <span class="mu-frame-title" id="login-server-title">ACCOUNT LOGIN</span>
+          <span class="mu-frame-ver">Ver 1.04.10</span>
+        </div>
+
+        <form id="login-form" class="login-form" autocomplete="on" novalidate>
+          <div class="field-group">
+            <label for="input-account">ID</label>
+            <input id="input-account" name="username" type="text" maxlength="10" placeholder="Account ID" autocomplete="username" spellcheck="false" required />
+          </div>
+
+          <div class="field-group">
+            <label for="input-password">Password</label>
+            <div class="pw-wrap">
+              <input id="input-password" name="password" type="password" maxlength="20" placeholder="Password" autocomplete="current-password" required />
+              <button type="button" id="btn-toggle-pw" class="pw-toggle" aria-label="Show password">Show</button>
+            </div>
+          </div>
+
+          <div class="form-row-between">
+            <label class="remember-label">
+              <input type="checkbox" id="chk-remember" checked />
+              <span>Save ID</span>
+            </label>
+            <a class="forgot-link" href="https://www.cg-mu.com/" target="_blank" rel="noopener">Register Account</a>
+          </div>
+
+          <div class="mu-login-actions">
+            <button id="btn-login-connect" class="btn-play" type="submit">CONNECT</button>
+            <button id="btn-back-servers" class="btn-secondary" type="button">BACK</button>
+          </div>
+        </form>
+
+        <div class="ingame-conn-status" id="ingame-conn-status">Connected to GameServer • Enter your MU Account</div>
+      </div>
+
+      <!-- STAGE 3: Live Character Select Screen -->
+      <div class="mu-login-frame wide hidden" id="panel-char-select">
+        <div class="mu-frame-header">
+          <span class="mu-frame-title">CHARACTER SELECT</span>
+          <span class="mu-frame-ver" id="char-account-label">Account</span>
+        </div>
+        <div id="char-list-grid" class="char-list-grid"></div>
+        <div class="mu-frame-footer">
+          <button id="btn-enter-world" class="btn-play" type="button" disabled>ENTER WORLD</button>
+          <button id="btn-logout-chars" class="btn-secondary" type="button">LOGOUT</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 4: Live In-Game World HUD (WebGL2 Isometric World + Live Chat + MU Vitals) -->
+  <div class="world-hud hidden" id="world-hud">
+    <div class="world-top-info">
+      <div class="map-pill">
+        <strong id="hud-map-name">Lorencia</strong>
+        <span id="hud-coords">(125, 125)</span>
+      </div>
+      <div class="map-pill">
+        <span id="hud-hero-label">Hero • Lv 1</span>
+        <span class="sep">•</span>
+        <span id="hud-zen">0 Zen</span>
+        <span class="sep">•</span>
+        <span id="hud-world-fps">60 FPS</span>
+        <button id="btn-world-disconnect" class="mini-btn" type="button">Logout</button>
+      </div>
+    </div>
+
+    <!-- Live In-Game Chatbox -->
+    <div class="ingame-chat">
+      <div class="chat-feed" id="chat-feed"></div>
+      <form id="chat-form" class="chat-input-row">
+        <input id="chat-input" type="text" maxlength="59" placeholder="Press Enter to chat or run /post, /move lorencia, /addstr..." autocomplete="off" />
+        <button type="submit" class="mini-btn">Send</button>
+      </form>
+    </div>
+
+    <!-- Classic MU Bottom Status Bar -->
+    <div class="mu-bottom-hud">
+      <div class="orb hp-orb">
+        <div class="orb-fill" id="orb-hp-fill"></div>
+        <span id="orb-hp-text">HP</span>
+      </div>
+      <div class="stats-bar">
+        <div class="vital-bars">
+          <div class="mini-meter"><span>SD</span><div class="m-track"><div class="m-fill sd" id="bar-sd"></div></div><em id="txt-sd">0/0</em></div>
+          <div class="mini-meter"><span>AG</span><div class="m-track"><div class="m-fill ag" id="bar-ag"></div></div><em id="txt-ag">0/0</em></div>
+        </div>
+        <div class="stat-chips" id="stat-chips">STR 0 • AGI 0 • VIT 0 • ENE 0 • Click ground to move / red mob to attack</div>
+      </div>
+      <div class="orb mp-orb">
+        <div class="orb-fill" id="orb-mp-fill"></div>
+        <span id="orb-mp-text">MP</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Patch Notes Modal -->
+  <div class="modal-backdrop hidden" id="modal-notes">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>Latest Patch Notes</h2>
+        <button class="close-btn" data-close="modal-notes" type="button">&times;</button>
+      </div>
+      <pre id="patch-notes-body">Loading latest patch notes from GitHub...</pre>
+    </div>
+  </div>
+
+  <!-- Settings & Cache Drawer -->
+  <div class="modal-backdrop hidden" id="modal-settings">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>Client Settings &amp; Cache</h2>
+        <button class="close-btn" data-close="modal-settings" type="button">&times;</button>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-row"><span>Release</span><strong id="set-version">--</strong></div>
+        <div class="info-row"><span>Signature</span><strong id="set-sig">--</strong></div>
+        <div class="info-row"><span>Gateway</span><strong id="set-gateway">--</strong></div>
+        <div class="info-row"><span>Browser Cache</span><strong id="set-cache">--</strong></div>
+        <div class="info-row"><span>WebGL2 GPU</span><strong id="set-gpu">--</strong></div>
+        <div class="info-row"><span>WASM Engine</span><strong id="set-wasm">--</strong></div>
+      </div>
+
+      <div class="settings-actions">
+        <button id="btn-recheck" class="sec-btn" type="button">Check Updates</button>
+        <button id="btn-probe-cs" class="sec-btn" type="button">Test Server Ping</button>
+        <button id="btn-cancel-sync" class="sec-btn" type="button" disabled>Cancel Download</button>
+        <button id="btn-clear-cache" class="sec-btn danger" type="button">Clear Cache</button>
+      </div>
+
+      <details class="diag-details">
+        <summary>Technical Activity Log</summary>
+        <div id="console-log"></div>
+      </details>
+    </div>
+  </div>
+
+  <script type="module" src="./js/cgmu-main.js"></script>
+</body>
+</html>

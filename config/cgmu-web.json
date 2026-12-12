@@ -1,0 +1,26 @@
+{
+  "project": "CGMU Season 6 Web Client",
+  "serverVersion": "1.04.10",
+  "githubRepo": "Cgmu2026/Cgmu-Auto-Patch",
+  "githubTag": "pc-v2",
+  "githubRelayBase": "/github/",
+  "gatewayWsBase": "ws://104.167.16.223:8080",
+  "productionGatewayWsBase": "wss://ws.cg-mu.com",
+  "productionGithubRelayBase": "https://ws.cg-mu.com/github/",
+  "routes": {
+    "connectServer": "/ws/cs",
+    "gameServerMain": "/ws/gs/main",
+    "gameServerVip": "/ws/gs/vip"
+  },
+  "publicKeyXml": "<RSAKeyValue><Modulus>13EmUxjwSDavKf6yH+utrEr6zQ7vG95WN8dZreraWS1ZbGMFex1FVz9snOwgHTnYVo/nFTXHMAxlwBN3/Qtk3/7QYSM+dcYTxA1lYJpajmzZnCuFhwuwmQnfY3lHuetS/3TzyGfzX+Wi8JbeUvtmlAI4eKwHTHjfwjjco2MjMkSpQOGbh/EfiBxejwx58vNw7lnPgLDLWyclecbcvwLuxTGfkrLDtv0jqun4Kh/iY1FHyEOW4onNUy3jcUMydLA0d8rxCDtQ7S4lr3rFhR0+326azHspFOzxQeHhDTjPQ+fIE+RUACLE5xifo+ARDq7ZKOBr/C5nRmueZjymQpqh9Q==</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>",
+  "website": "https://www.cg-mu.com/",
+  "discord": "https://discord.gg/PJNMhfCqq5",
+  "corePreviewAssets": [
+    "Data/Local/Eng/Item_eng.bmd",
+    "Data/Local/Eng/movereq_eng.bmd",
+    "Data/Local/Eng/skill_eng.bmd",
+    "Data/Object5/guard_gold2.OZJ",
+    "Data/Monster/bons.OZJ",
+    "Data/Object31/au_02.OZT"
+  ]
+}
