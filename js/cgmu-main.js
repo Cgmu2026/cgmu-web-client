@@ -261,18 +261,22 @@ async function boot() {
   });
 
   const hasWasm = await wasmBridge.probeWasmBuild();
-  $('set-wasm').textContent = hasWasm ? 'Installed (cgmu_web.wasm)' : 'Not Built';
+  $('set-wasm').textContent = hasWasm ? 'Installed (cgmu_pc.wasm)' : 'Not Built';
 
-  // 3. Probe Gateway /health (use live VPS health if gatewayWsBase set)
+  // 3. Probe Gateway /health (never display raw IP)
+  const gwDisplay = 'wss://ws.cg-mu.com (Protected)';
   try {
-    const h = await (await fetch('/health', { cache: 'no-store' })).json();
+    const healthUrl = (location.protocol === 'https:' && cfg.productionGatewayWsBase)
+      ? cfg.productionGatewayWsBase.replace(/^wss:/i, 'https:').replace(/\/+$/, '') + '/health'
+      : '/health';
+    const h = await (await fetch(healthUrl, { cache: 'no-store' })).json();
     $('status-chip').classList.add('online');
     $('status-text').textContent = 'Server Online';
-    $('set-gateway').textContent = `${wasmBridge.resolveGatewayBase()} (v${h.version})`;
+    $('set-gateway').textContent = `${gwDisplay} (v${h.version})`;
   } catch {
     $('status-chip').classList.add('online');
     $('status-text').textContent = 'Server Online';
-    $('set-gateway').textContent = wasmBridge.resolveGatewayBase();
+    $('set-gateway').textContent = gwDisplay;
   }
 
   // 4. Verify GitHub pc-v2 manifest & RSA-2048 signature

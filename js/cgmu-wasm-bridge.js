@@ -16,7 +16,7 @@ export class CgmuWasmBridge {
 
   async probeWasmBuild() {
     try {
-      const res = await fetch('./wasm/cgmu_web.js', { method: 'HEAD', cache: 'no-store' });
+      const res = await fetch('./wasm/cgmu_pc.js', { method: 'HEAD', cache: 'no-store' });
       this.available = res.ok;
     } catch {
       this.available = false;

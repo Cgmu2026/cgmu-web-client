@@ -3,8 +3,9 @@
   "serverVersion": "1.04.10",
   "githubRepo": "Cgmu2026/Cgmu-Auto-Patch",
   "githubTag": "pc-v2",
+  "publicUrl": "https://play.cg-mu.com",
   "githubRelayBase": "/github/",
-  "gatewayWsBase": "ws://104.167.16.223:8080",
+  "gatewayWsBase": "wss://ws.cg-mu.com",
   "productionGatewayWsBase": "wss://ws.cg-mu.com",
   "productionGithubRelayBase": "https://ws.cg-mu.com/github/",
   "routes": {

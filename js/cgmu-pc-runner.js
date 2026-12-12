@@ -19,7 +19,7 @@ export class CgmuPcRunner {
     if (location.protocol === 'https:' && this.config.productionGatewayWsBase) {
       return this.config.productionGatewayWsBase;
     }
-    return this.config.gatewayWsBase || 'ws://104.167.16.223:8080';
+    return this.config.gatewayWsBase || 'wss://ws.cg-mu.com';
   }
 
   async ensurePcScriptLoaded() {
