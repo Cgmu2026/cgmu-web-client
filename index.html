@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CGMU Season 6 — Play in Browser</title>
+  <title>Chronicle Global Mu S6 — Play in Browser</title>
   <link rel="icon" type="image/png" href="./assets/cgmu-logo.png" />
   <link rel="stylesheet" href="./css/cgmu-web.css" />
 </head>
@@ -12,6 +12,10 @@
   <div class="banner-bg" id="banner-bg" aria-hidden="true"></div>
   <canvas id="cgmu-canvas"></canvas>
   <canvas id="cgmu-world-canvas" class="hidden"></canvas>
+  <div id="pc-game-stage" class="pc-game-stage hidden">
+    <canvas id="pc-gl-canvas" class="pc-gl-canvas" width="1280" height="720" tabindex="0" oncontextmenu="return false;"></canvas>
+    <pre id="cgmu-err-overlay" class="hidden" style="position:fixed;left:12px;right:12px;bottom:12px;max-height:50vh;overflow:auto;background:rgba(10,12,20,0.92);color:#ffb4b4;border:1px solid #f55;padding:12px;font:12px/1.4 monospace;z-index:99;white-space:pre-wrap;"></pre>
+  </div>
   <div class="vignette" id="vignette" aria-hidden="true"></div>
 
   <!-- Minimal Floating Top Navigation -->
@@ -19,8 +23,8 @@
     <div class="brand">
       <img class="brand-logo-sm" src="./assets/cgmu-logo.png" alt="CGMU" />
       <div class="brand-text">
-        <span class="title">CGMU</span>
-        <span class="sub">SEASON 6 • WEB EDITION</span>
+        <span class="title">CHRONICLE GLOBAL MU S6</span>
+        <span class="sub">PC WEB EDITION</span>
       </div>
     </div>
 
@@ -40,7 +44,7 @@
   <!-- STAGE 1: Clean Web Launcher Screen -->
   <main class="hero-wrap" id="hero-wrap">
     <div class="hero-stack">
-      <img class="hero-logo" src="./assets/cgmu-logo.png" alt="CGMU Season 6 Official Logo" />
+      <img class="hero-logo" src="./assets/cgmu-logo.png" alt="Chronicle Global Mu S6 Official Logo" />
 
       <section class="launch-card">
         <div class="badge-row">
@@ -48,7 +52,7 @@
           <span class="sig-badge" id="sig-badge">Verifying GitHub...</span>
         </div>
 
-        <h1 class="launch-title">CLASSIC GLOBAL MU</h1>
+        <h1 class="launch-title">CHRONICLE GLOBAL MU S6</h1>
         <p class="launch-sub">Season 6 Episode 3 • Official GitHub Auto-Patch</p>
 
         <div class="progress-wrap">

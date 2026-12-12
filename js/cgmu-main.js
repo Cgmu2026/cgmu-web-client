@@ -12,11 +12,36 @@ import { CgmuPatcher } from './cgmu-patcher.js';
 import { CgmuNetworkClient } from './cgmu-network.js';
 import { CgmuWebGL2Viewport } from './cgmu-webgl2.js';
 import { CgmuWasmBridge } from './cgmu-wasm-bridge.js';
+import { CgmuPcRunner } from './cgmu-pc-runner.js';
 
 const $ = (id) => document.getElementById(id);
 const SAVED_ACCOUNT_KEY = 'cgmu_web_saved_account_id';
 
+window.__CGMU_LOGS = [];
+window.__CGMU_LAST_ERR = null;
+function showErrOverlay(label, st) {
+  const ov = $('cgmu-err-overlay');
+  if (!ov) return;
+  ov.classList.remove('hidden');
+  const tail = window.__CGMU_LOGS.slice(-18).join('\n');
+  ov.textContent = `${label}:\n${st}\n\n--- Recent Logs ---\n${tail}`;
+}
+window.addEventListener('error', (e) => {
+  const st = (e.error && e.error.stack) ? e.error.stack : `${e.message} @ ${e.filename}:${e.lineno}`;
+  window.__CGMU_LAST_ERR = st;
+  window.__CGMU_LOGS.push('[UNCAUGHT] ' + st);
+  showErrOverlay('UNCAUGHT ERROR', st);
+});
+window.addEventListener('unhandledrejection', (e) => {
+  const st = (e.reason && e.reason.stack) ? e.reason.stack : String(e.reason);
+  window.__CGMU_LAST_ERR = st;
+  window.__CGMU_LOGS.push('[REJECT] ' + st);
+  showErrOverlay('UNHANDLED REJECTION', st);
+});
+
 function appendLog(msg, level = 'info') {
+  window.__CGMU_LOGS.push(msg);
+  if (window.__CGMU_LOGS.length > 300) window.__CGMU_LOGS.shift();
   const box = $('console-log');
   if (!box) return;
   const line = document.createElement('div');
@@ -274,29 +299,37 @@ async function boot() {
     }
   }
 
-  // STAGE 1: PLAY NOW -> Sync Core Assets -> Mount cgmu_web.wasm -> Connect Live ConnectServer (44405)
+  const pcRunner = new CgmuPcRunner(storage, patcher, cfg, (st) => {
+    if (!st.logOnly) setProgress(st.percent, st.message);
+    appendLog(`[PC-WASM] ${st.message}`, st.phase === 'running' ? 'ok' : 'info');
+  });
+
+  // STAGE 1: PLAY NOW -> Sync GitHub pc-v2 Data Packs -> Mount VFS -> Boot Full PC Main.exe (cgmu_pc.wasm)!
   $('btn-play').addEventListener('click', async () => {
     const playBtn = $('btn-play');
     playBtn.disabled = true;
-    playBtn.textContent = 'LAUNCHING...';
+    playBtn.textContent = 'PREPARING PC CLIENT...';
     activeAbort = new AbortController();
     $('btn-cancel-sync').disabled = false;
 
     try {
-      await patcher.syncCoreAssets(activeAbort.signal);
-      await refreshStatus();
-
-      const res = await wasmBridge.mount();
-      if (!res.mounted) throw new Error(res.reason || 'WASM engine failed to load');
-      appendLog(`Mounted cgmu_web.wasm -> Gateway ${res.wsBase}`, 'ok');
-
-      showStage('ingame-auth');
-      showOnlyInGamePanel('panel-server-select');
-      $('live-server-list').innerHTML = '<div class="server-loading">Fetching live channels from ConnectServer (44405)...</div>';
-      wasmBridge.connectCS();
+      const pcCanvas = $('pc-gl-canvas');
+      await pcRunner.launch(pcCanvas, activeAbort.signal, () => {
+        $('pc-game-stage').classList.remove('hidden');
+        $('hero-wrap').classList.add('hidden');
+        $('vignette').classList.add('hidden');
+        viewport.stop();
+      });
+      pcCanvas.focus();
+      $('status-text').textContent = 'PC Engine Live (WebGL2)';
     } catch (err) {
-      appendLog(`Launch failed: ${err.message}`, 'err');
-      showToast(`Unable to launch: ${err.message}`);
+      $('pc-game-stage').classList.add('hidden');
+      $('hero-wrap').classList.remove('hidden');
+      $('vignette').classList.remove('hidden');
+      viewport.start();
+      appendLog(`PC Launch failed: ${err.message}`, 'err');
+      if (err && err.stack) appendLog(`Stack: ${String(err.stack).split('\n').slice(0, 6).join(' | ')}`, 'err');
+      showToast(`Unable to launch PC client: ${err.message}`);
     } finally {
       playBtn.disabled = false;
       playBtn.textContent = 'PLAY NOW';

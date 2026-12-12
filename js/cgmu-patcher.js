@@ -132,7 +132,10 @@ export class CgmuPatcher {
 
   isWebAssetPath(relPath) {
     const low = relPath.toLowerCase();
-    return low.startsWith('data/');
+    if (!low.startsWith('data/')) return false;
+    // Skip large MP3/WAV audio folders to keep browser MEMFS lightweight and fast
+    if (low.startsWith('data/music/') || low.startsWith('data/sound/')) return false;
+    return true;
   }
 
   /**

@@ -106,6 +106,27 @@ export class CgmuStorage {
     });
   }
 
+  async forEachFile(onEntry) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      let count = 0;
+      const tx = db.transaction(STORE_FILES, 'readonly');
+      const req = tx.objectStore(STORE_FILES).openCursor();
+      req.onsuccess = () => {
+        const cursor = req.result;
+        if (!cursor) {
+          resolve(count);
+          return;
+        }
+        const rec = cursor.value;
+        onEntry(rec.path, rec.bytes);
+        count++;
+        cursor.continue();
+      };
+      req.onerror = () => reject(req.error);
+    });
+  }
+
   async clearAll() {
     const db = await this.open();
     return new Promise((resolve, reject) => {
