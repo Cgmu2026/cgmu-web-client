@@ -3,7 +3,7 @@
   "serverVersion": "1.04.10",
   "githubRepo": "Cgmu2026/Cgmu-Auto-Patch",
   "githubTag": "pc-v2",
-  "publicUrl": "https://cgmu2026.github.io/cgmu-web-client/",
+  "publicUrl": "https://www.cg-mu.com/play/",
   "githubRelayBase": "https://cgmu-gateway.makeitredcorner.workers.dev/github/",
   "gatewayWsBase": "wss://cgmu-gateway.makeitredcorner.workers.dev",
   "productionGatewayWsBase": "wss://cgmu-gateway.makeitredcorner.workers.dev",
