@@ -264,11 +264,10 @@ async function boot() {
   $('set-wasm').textContent = hasWasm ? 'Installed (cgmu_pc.wasm)' : 'Not Built';
 
   // 3. Probe Gateway /health (never display raw IP)
-  const gwDisplay = 'wss://ws.cg-mu.com (Protected)';
+  const gwDisplay = 'Cloudflare Edge Gateway (Protected)';
   try {
-    const healthUrl = (location.protocol === 'https:' && cfg.productionGatewayWsBase)
-      ? cfg.productionGatewayWsBase.replace(/^wss:/i, 'https:').replace(/\/+$/, '') + '/health'
-      : '/health';
+    const healthUrl = (cfg.productionGatewayWsBase || cfg.gatewayWsBase || '')
+      .replace(/^wss:/i, 'https:').replace(/^ws:/i, 'http:').replace(/\/+$/, '') + '/health';
     const h = await (await fetch(healthUrl, { cache: 'no-store' })).json();
     $('status-chip').classList.add('online');
     $('status-text').textContent = 'Server Online';
