@@ -24,14 +24,28 @@ export class CgmuPcRunner {
 
   async ensurePcScriptLoaded() {
     if (typeof window.CreateCgmuPcModule === 'function') return;
-    await new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = './wasm/cgmu_pc.js?v=' + Date.now();
-      s.async = true;
-      s.onload = () => resolve();
-      s.onerror = () => reject(new Error('Failed to load ./wasm/cgmu_pc.js'));
-      document.head.appendChild(s);
-    });
+    const isMainSite = (location.hostname === 'www.cg-mu.com' || location.hostname === 'cg-mu.com');
+    const candidates = isMainSite
+      ? ['https://cgmu2026.github.io/cgmu-web-client/wasm/', './wasm/']
+      : ['./wasm/'];
+    let lastErr = null;
+    for (const base of candidates) {
+      try {
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = `${base}cgmu_pc.js?v=${Date.now()}`;
+          s.async = true;
+          s.onload = () => resolve();
+          s.onerror = () => reject(new Error(`Failed to load ${base}cgmu_pc.js`));
+          document.head.appendChild(s);
+        });
+        this.activeWasmBase = base;
+        return;
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error('Failed to load cgmu_pc.js');
   }
 
   async launch(canvas, signal, onBeforeStart = () => {}) {
@@ -44,6 +58,7 @@ export class CgmuPcRunner {
     // 2. Load compiled PC Main.exe WebAssembly engine (cgmu_pc.wasm)
     this.onStatus({ phase: 'wasm', percent: 92, message: 'Loading PC Main.exe WebAssembly Engine (cgmu_pc.wasm)...' });
     await this.ensurePcScriptLoaded();
+    const wasmBase = this.activeWasmBase || './wasm/';
 
     let mountedCount = 0;
     const registeredPaths = [];
@@ -53,7 +68,7 @@ export class CgmuPcRunner {
       canvas,
       noInitialRun: true,
       noExitRuntime: true,
-      locateFile: (path) => `./wasm/${path}?v=${Date.now()}`,
+      locateFile: (path) => `${wasmBase}${path}?v=${Date.now()}`,
       print: (txt) => {
         console.log('[CGMU-PC]', txt);
         this.onStatus({ phase: 'log', percent: 100, message: txt, logOnly: true });
