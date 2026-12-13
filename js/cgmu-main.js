@@ -12,7 +12,8 @@ import { CgmuPatcher } from './cgmu-patcher.js';
 import { CgmuNetworkClient } from './cgmu-network.js';
 import { CgmuWebGL2Viewport } from './cgmu-webgl2.js';
 import { CgmuWasmBridge } from './cgmu-wasm-bridge.js';
-import { CgmuPcRunner } from './cgmu-pc-runner.js';
+import { CgmuPcRunner, isMobileBrowser } from './cgmu-pc-runner.js';
+import { CgmuSingleInstanceGuard } from './cgmu-single-instance.js';
 
 const $ = (id) => document.getElementById(id);
 const SAVED_ACCOUNT_KEY = 'cgmu_web_saved_account_id';
@@ -86,6 +87,30 @@ function fmtBytes(n) {
 }
 
 async function boot() {
+  const mobile = isMobileBrowser();
+  const blockerEl = $('multi-tab-blocker');
+  const playBtnInit = $('btn-play');
+  const syncBtnInit = $('btn-sync-full');
+
+  let viewport = null;
+  const instanceGuard = new CgmuSingleInstanceGuard({
+    onBlocked: () => {
+      if (blockerEl) blockerEl.classList.remove('hidden');
+      if (playBtnInit) playBtnInit.disabled = true;
+      if (syncBtnInit) syncBtnInit.disabled = true;
+      if (viewport) viewport.stop();
+    },
+    onAcquired: () => {
+      if (blockerEl) blockerEl.classList.add('hidden');
+      if (playBtnInit) playBtnInit.disabled = false;
+      if (syncBtnInit) syncBtnInit.disabled = false;
+      if (viewport && !mobile && !document.body.classList.contains('pc-running')) {
+        viewport.start();
+      }
+    },
+  });
+  await instanceGuard.init();
+
   const cfg = await (await fetch('./config/cgmu-web.json', { cache: 'no-store' })).json();
   if (location.protocol === 'https:' && cfg.productionGithubRelayBase) {
     cfg.githubRelayBase = cfg.productionGithubRelayBase;
@@ -115,14 +140,18 @@ async function boot() {
   });
   const network = new CgmuNetworkClient(cfg, () => {});
 
-  // 1. WebGL2 Backdrop Overlay (Launcher/Login screens)
-  const viewport = new CgmuWebGL2Viewport($('cgmu-canvas'), (fps) => {
+  // 1. WebGL2 Backdrop Overlay (Launcher/Login screens — disabled on mobile to reserve 100% GPU for game)
+  viewport = new CgmuWebGL2Viewport($('cgmu-canvas'), (fps) => {
     const wf = $('hud-world-fps');
     if (wf) wf.textContent = `${fps} FPS`;
   });
   try {
     const gpu = viewport.init();
-    viewport.start();
+    if (!mobile && instanceGuard.isOwner) {
+      viewport.start();
+    } else {
+      $('cgmu-canvas').classList.add('hidden');
+    }
     $('set-gpu').textContent = gpu;
     appendLog(`WebGL2 ready (${gpu})`, 'ok');
   } catch (e) {
@@ -304,11 +333,17 @@ async function boot() {
 
   const pcRunner = new CgmuPcRunner(storage, patcher, cfg, (st) => {
     if (!st.logOnly) setProgress(st.percent, st.message);
-    appendLog(`[PC-WASM] ${st.message}`, st.phase === 'running' ? 'ok' : 'info');
-  });
+    if (!pcRunner.started) appendLog(`[PC-WASM] ${st.message}`, st.phase === 'running' ? 'ok' : 'info');
+  }, instanceGuard);
 
   // STAGE 1: PLAY NOW -> Sync GitHub pc-v2 Data Packs -> Mount VFS -> Boot Full PC Main.exe (cgmu_pc.wasm)!
   $('btn-play').addEventListener('click', async () => {
+    try {
+      instanceGuard.assertOwner();
+    } catch (err) {
+      showToast(err.message);
+      return;
+    }
     const playBtn = $('btn-play');
     playBtn.disabled = true;
     playBtn.textContent = 'PREPARING PC CLIENT...';
@@ -318,6 +353,7 @@ async function boot() {
     try {
       const pcCanvas = $('pc-gl-canvas');
       await pcRunner.launch(pcCanvas, activeAbort.signal, () => {
+        document.body.classList.add('pc-running');
         $('pc-game-stage').classList.remove('hidden');
         $('hero-wrap').classList.add('hidden');
         $('vignette').classList.add('hidden');
@@ -326,15 +362,16 @@ async function boot() {
       pcCanvas.focus();
       $('status-text').textContent = 'PC Engine Live (WebGL2)';
     } catch (err) {
+      document.body.classList.remove('pc-running');
       $('pc-game-stage').classList.add('hidden');
       $('hero-wrap').classList.remove('hidden');
       $('vignette').classList.remove('hidden');
-      viewport.start();
+      if (!mobile && instanceGuard.isOwner) viewport.start();
       appendLog(`PC Launch failed: ${err.message}`, 'err');
       if (err && err.stack) appendLog(`Stack: ${String(err.stack).split('\n').slice(0, 6).join(' | ')}`, 'err');
       showToast(`Unable to launch PC client: ${err.message}`);
     } finally {
-      playBtn.disabled = false;
+      if (instanceGuard.isOwner) playBtn.disabled = false;
       playBtn.textContent = 'PLAY NOW';
       $('btn-cancel-sync').disabled = true;
     }

@@ -900,7 +900,14 @@ html, body {
   .launch-card { padding: 28px 18px 20px; }
 }
 
-/* Full PC Main.exe WebAssembly Stage (1280x720 crisp 16:9) */
+/* Full PC Main.exe WebAssembly Stage (1280x720 PC / 960x540 Mobile crisp 16:9) */
+body.pc-running .banner-bg,
+body.pc-running #cgmu-canvas,
+body.pc-running .vignette,
+body.pc-running .topbar {
+  display: none !important;
+}
+
 .pc-game-stage {
   position: fixed;
   inset: 0;
@@ -909,6 +916,9 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
 }
 .pc-gl-canvas {
   width: 100vw;
@@ -919,4 +929,82 @@ html, body {
   outline: none;
   cursor: none;
   user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (pointer: coarse) {
+  .pc-gl-canvas { cursor: default; }
+  .launch-card, .status-chip, .nav-btn, .icon-btn, .mu-bottom-hud {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+.cgmu-mobile-ime {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Strict 1-Client-Per-Browser Multi-Tab Blocker */
+.multi-tab-blocker {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: radial-gradient(circle at 50% 42%, rgba(12, 20, 42, 0.97) 0%, rgba(4, 7, 15, 0.99) 100%);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.mtb-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 32px 26px 28px;
+  border-radius: 16px;
+  background: var(--glass-strong);
+  border: 1px solid rgba(255, 102, 102, 0.45);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+  text-align: center;
+}
+.mtb-logo {
+  width: 150px;
+  height: auto;
+  margin-bottom: 10px;
+}
+.mtb-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  color: #ffb4b4;
+  background: rgba(255, 72, 72, 0.16);
+  border: 1px solid rgba(255, 102, 102, 0.45);
+  margin-bottom: 12px;
+}
+.mtb-card h2 {
+  margin: 0 0 10px;
+  font-size: 22px;
+  color: var(--gold);
+}
+.mtb-card p {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text);
+}
+.mtb-card .mtb-sub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
 }

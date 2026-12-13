@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Chronicle Global Mu S6 — Play in Browser</title>
   <link rel="icon" type="image/png" href="./assets/cgmu-logo.png" />
-  <link rel="stylesheet" href="./css/cgmu-web.css" />
+  <link rel="stylesheet" href="./css/cgmu-web.css?v=2.0.11b" />
 </head>
 <body>
   <!-- Backdrop Layers -->
@@ -14,6 +14,7 @@
   <canvas id="cgmu-world-canvas" class="hidden"></canvas>
   <div id="pc-game-stage" class="pc-game-stage hidden">
     <canvas id="pc-gl-canvas" class="pc-gl-canvas" width="1280" height="720" tabindex="0" oncontextmenu="return false;"></canvas>
+    <input id="cgmu-mobile-ime" class="cgmu-mobile-ime" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Game Text Input" />
     <pre id="cgmu-err-overlay" class="hidden" style="position:fixed;left:12px;right:12px;bottom:12px;max-height:50vh;overflow:auto;background:rgba(10,12,20,0.92);color:#ffb4b4;border:1px solid #f55;padding:12px;font:12px/1.4 monospace;z-index:99;white-space:pre-wrap;"></pre>
   </div>
   <div class="vignette" id="vignette" aria-hidden="true"></div>
@@ -240,6 +241,17 @@
     </div>
   </div>
 
-  <script type="module" src="./js/cgmu-main.js"></script>
+  <!-- Strict Single-Client / Multi-Tab Blocker Overlay -->
+  <div class="multi-tab-blocker hidden" id="multi-tab-blocker" role="alertdialog" aria-modal="true" aria-labelledby="mtb-title">
+    <div class="mtb-card">
+      <img class="mtb-logo" src="./assets/cgmu-logo.png" alt="Chronicle Global Mu S6" />
+      <div class="mtb-badge">1 CLIENT PER BROWSER LIMIT</div>
+      <h2 id="mtb-title">Active in Another Tab</h2>
+      <p>Chronicle Global Mu S6 is already open in another tab or window of this browser. Multiple tabs are not allowed.</p>
+      <p class="mtb-sub">Close the other tab first — this screen will unlock automatically once only 1 tab remains open.</p>
+    </div>
+  </div>
+
+  <script type="module" src="./js/cgmu-main.js?v=2.0.11b"></script>
 </body>
 </html>
