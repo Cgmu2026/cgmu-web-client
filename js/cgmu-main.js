@@ -7,13 +7,14 @@
  *   Stage 4: Live In-Game World Viewport (WebGL2 + Move + Attack + Chat + Vitals HUD)
  */
 
-import { CgmuStorage } from './cgmu-storage.js?v=2.0.11c';
-import { CgmuPatcher } from './cgmu-patcher.js?v=2.0.11c';
-import { CgmuNetworkClient } from './cgmu-network.js?v=2.0.11c';
-import { CgmuWebGL2Viewport } from './cgmu-webgl2.js?v=2.0.11c';
-import { CgmuWasmBridge } from './cgmu-wasm-bridge.js?v=2.0.11c';
-import { CgmuPcRunner, isMobileBrowser } from './cgmu-pc-runner.js?v=2.0.11c';
-import { CgmuSingleInstanceGuard } from './cgmu-single-instance.js?v=2.0.11c';
+import { CgmuStorage } from './cgmu-storage.js?v=2.0.12';
+import { CgmuPatcher } from './cgmu-patcher.js?v=2.0.12';
+import { CgmuNetworkClient } from './cgmu-network.js?v=2.0.12';
+import { CgmuWebGL2Viewport } from './cgmu-webgl2.js?v=2.0.12';
+import { CgmuWasmBridge } from './cgmu-wasm-bridge.js?v=2.0.12';
+import { CgmuPcRunner, isMobileBrowser } from './cgmu-pc-runner.js?v=2.0.12';
+import { CgmuSingleInstanceGuard } from './cgmu-single-instance.js?v=2.0.12';
+import { CgmuSpeedGuard } from './cgmu-speed-guard.js?v=2.0.12';
 
 const $ = (id) => document.getElementById(id);
 const SAVED_ACCOUNT_KEY = 'cgmu_web_saved_account_id';
@@ -111,7 +112,30 @@ async function boot() {
   });
   await instanceGuard.init();
 
-  const cfg = await (await fetch('./config/cgmu-web.json?v=2.0.11c', { cache: 'no-store' })).json();
+  let pcRunnerRef = null;
+  const speedGuard = new CgmuSpeedGuard({
+    onViolation: () => {
+      try {
+        if (pcRunnerRef && pcRunnerRef.module && typeof pcRunnerRef.module.pauseMainLoop === 'function') {
+          pcRunnerRef.module.pauseMainLoop();
+        }
+      } catch (_) {}
+      if (blockerEl) {
+        const badge = blockerEl.querySelector('.mtb-badge');
+        const title = $('mtb-title');
+        const paras = blockerEl.querySelectorAll('p');
+        if (badge) badge.textContent = 'ANTI-CHEAT SECURITY GUARD';
+        if (title) title.textContent = 'Speedhack Detected';
+        if (paras[0]) paras[0].textContent = 'Abnormal browser clock acceleration was detected. Your game session has been terminated.';
+        if (paras[1]) paras[1].textContent = 'Disable any browser speedhack extension or script and reload the page to play legitimately.';
+        blockerEl.classList.remove('hidden');
+      }
+      setTimeout(() => { try { location.reload(); } catch (_) {} }, 4500);
+    },
+  });
+  speedGuard.init();
+
+  const cfg = await (await fetch('./config/cgmu-web.json?v=2.0.12', { cache: 'no-store' })).json();
   if (location.protocol === 'https:' && cfg.productionGithubRelayBase) {
     cfg.githubRelayBase = cfg.productionGithubRelayBase;
   }
@@ -335,6 +359,7 @@ async function boot() {
     if (!st.logOnly) setProgress(st.percent, st.message);
     if (!pcRunner.started) appendLog(`[PC-WASM] ${st.message}`, st.phase === 'running' ? 'ok' : 'info');
   }, instanceGuard);
+  pcRunnerRef = pcRunner;
 
   // STAGE 1: PLAY NOW -> Sync GitHub pc-v2 Data Packs -> Mount VFS -> Boot Full PC Main.exe (cgmu_pc.wasm)!
   $('btn-play').addEventListener('click', async () => {
