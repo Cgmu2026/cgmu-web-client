@@ -5,3 +5,8 @@ DirectoryIndex index.html
 AddType application/wasm .wasm
 AddType application/javascript .js
 AddType application/json .json
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js|css|json)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>
