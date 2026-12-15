@@ -85,14 +85,14 @@ export class CgmuPcRunner {
       noExitRuntime: true,
       locateFile: (path) => `${wasmBase}${path}?v=${Date.now()}`,
       print: (txt) => {
-        if (!this.started) {
+        if (!this.started || (typeof txt === 'string' && txt.startsWith('[CGMU-'))) {
           console.log('[CGMU-PC]', txt);
           this.onStatus({ phase: 'log', percent: 100, message: txt, logOnly: true });
         }
       },
       printErr: (txt) => {
-        if (!this.started) {
-          console.warn('[CGMU-PC]', txt);
+        console.warn('[CGMU-PC]', txt);
+        if (!this.started || (typeof txt === 'string' && txt.startsWith('[CGMU-'))) {
           this.onStatus({ phase: 'log', percent: 100, message: `[WARN] ${txt}`, logOnly: true });
         }
       },
