@@ -127,6 +127,20 @@ export class CgmuStorage {
     });
   }
 
+  async deleteFiles(paths) {
+    if (!paths || paths.length === 0) return 0;
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_FILES, 'readwrite');
+      const store = tx.objectStore(STORE_FILES);
+      for (const p of paths) {
+        store.delete(p);
+      }
+      tx.oncomplete = () => resolve(paths.length);
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
   async clearAll() {
     const db = await this.open();
     return new Promise((resolve, reject) => {

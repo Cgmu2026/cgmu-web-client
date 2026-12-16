@@ -12,7 +12,7 @@ import {
   unprotectBlob,
   extractEncryptedPack,
   sha256Hex,
-} from './cgmu-crypto.js?v=2.0.12';
+} from './cgmu-crypto.js?v=2.0.13';
 
 function flatAssetUrl(relayBase, relPath) {
   const clean = relPath.replace(/\\/g, '/').replace(/^\/+/, '');
@@ -213,11 +213,26 @@ export class CgmuPatcher {
   async syncFullClient(signal) {
     if (!this.manifest) await this.checkForUpdates(signal);
     const cached = await this.storage.getCachedIndex();
+    const manifestLowPaths = new Set();
     const needed = new Map();
     for (const [p, f] of this.manifestByPath.entries()) {
       if (!this.isWebAssetPath(p)) continue;
+      manifestLowPaths.add(p.toLowerCase());
       if (cached.index.get(p) !== f.sha256.toLowerCase()) {
         needed.set(p, f);
+      }
+    }
+
+    // Prune retired/removed assets (e.g. old deleted CGMSkins) from IndexedDB
+    if (typeof this.storage.deleteFiles === 'function') {
+      const stalePaths = [];
+      for (const cachedPath of cached.index.keys()) {
+        if (!manifestLowPaths.has(String(cachedPath).replace(/\\/g, '/').toLowerCase())) {
+          stalePaths.push(cachedPath);
+        }
+      }
+      if (stalePaths.length > 0) {
+        await this.storage.deleteFiles(stalePaths);
       }
     }
 

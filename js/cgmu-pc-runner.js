@@ -110,11 +110,19 @@ export class CgmuPcRunner {
                 createdDirs.add(dirPath);
               };
 
+              const allowedLow = new Set();
+              if (this.patcher && this.patcher.manifestByPath) {
+                for (const k of this.patcher.manifestByPath.keys()) {
+                  allowedLow.add(k.replace(/\\/g, '/').toLowerCase());
+                }
+              }
+
               await this.storage.forEachFile((relPath, bytes) => {
                 const clean = relPath.replace(/\\/g, '/').replace(/^\/+/, '');
                 const low = clean.toLowerCase();
                 if (!low.startsWith('data/')) return;
                 if (low.startsWith('data/music/') || low.startsWith('data/sound/')) return;
+                if (allowedLow.size > 0 && !allowedLow.has(low)) return;
                 const fullPath = '/' + clean;
                 const slash = fullPath.lastIndexOf('/');
                 if (slash > 0) ensureDir(fullPath.slice(0, slash));
