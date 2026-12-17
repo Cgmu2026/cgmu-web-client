@@ -12,7 +12,7 @@ import {
   unprotectBlob,
   extractEncryptedPack,
   sha256Hex,
-} from './cgmu-crypto.js?v=2.0.13';
+} from './cgmu-crypto.js?v=2.0.14';
 
 function flatAssetUrl(relayBase, relPath) {
   const clean = relPath.replace(/\\/g, '/').replace(/^\/+/, '');
