@@ -7,14 +7,14 @@
  *   Stage 4: Live In-Game World Viewport (WebGL2 + Move + Attack + Chat + Vitals HUD)
  */
 
-import { CgmuStorage } from './cgmu-storage.js?v=2.0.29';
-import { CgmuPatcher } from './cgmu-patcher.js?v=2.0.29';
-import { CgmuNetworkClient } from './cgmu-network.js?v=2.0.29';
-import { CgmuWebGL2Viewport } from './cgmu-webgl2.js?v=2.0.29';
-import { CgmuWasmBridge } from './cgmu-wasm-bridge.js?v=2.0.29';
-import { CgmuPcRunner, isMobileBrowser } from './cgmu-pc-runner.js?v=2.0.29';
-import { CgmuSingleInstanceGuard } from './cgmu-single-instance.js?v=2.0.29';
-import { CgmuSpeedGuard } from './cgmu-speed-guard.js?v=2.0.29';
+import { CgmuStorage } from './cgmu-storage.js?v=2.0.30';
+import { CgmuPatcher } from './cgmu-patcher.js?v=2.0.30';
+import { CgmuNetworkClient } from './cgmu-network.js?v=2.0.30';
+import { CgmuWebGL2Viewport } from './cgmu-webgl2.js?v=2.0.30';
+import { CgmuWasmBridge } from './cgmu-wasm-bridge.js?v=2.0.30';
+import { CgmuPcRunner, isMobileBrowser } from './cgmu-pc-runner.js?v=2.0.30';
+import { CgmuSingleInstanceGuard } from './cgmu-single-instance.js?v=2.0.30';
+import { CgmuSpeedGuard } from './cgmu-speed-guard.js?v=2.0.30';
 
 const $ = (id) => document.getElementById(id);
 const SAVED_ACCOUNT_KEY = 'cgmu_web_saved_account_id';
@@ -135,7 +135,7 @@ async function boot() {
   });
   speedGuard.init();
 
-  const cfg = await (await fetch('./config/cgmu-web.json?v=2.0.29', { cache: 'no-store' })).json();
+  const cfg = await (await fetch('./config/cgmu-web.json?v=2.0.30', { cache: 'no-store' })).json();
   if (location.protocol === 'https:' && cfg.productionGithubRelayBase) {
     cfg.githubRelayBase = cfg.productionGithubRelayBase;
   }
