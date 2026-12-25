@@ -298,7 +298,11 @@ export class CgmuPcRunner {
           if (e.touches[i].identifier === primaryTouchId) { stillDown = true; break; }
         }
         if (!stillDown) {
-          const ct = e.changedTouches[0];
+          let ct = null;
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            if (e.changedTouches[i].identifier === primaryTouchId) { ct = e.changedTouches[i]; break; }
+          }
+          if (!ct && e.changedTouches.length > 0) ct = e.changedTouches[0];
           if (ct) {
             const p = mapTouch(ct);
             ptrEvent(2, p.x, p.y, 0); // Left button up
